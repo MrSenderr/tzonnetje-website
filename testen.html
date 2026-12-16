@@ -117,6 +117,20 @@
   }
   .voet a { color: var(--cream); text-decoration: none; border-bottom: 1px solid var(--cream-20); }
   .voet a:hover { border-color: var(--cream); }
+
+  /* Breed scherm (16 december 2026): uitleg links, formulier rechts, in
+     plaats van één smalle kolom midden op een groot scherm. Op een telefoon
+     verandert er niets. Staat onderaan zodat niets hem overschrijft. */
+  @media (min-width: 960px) {
+    .wrap { max-width: 1040px; }
+    #formulier {
+      display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr);
+      grid-template-rows: auto auto 1fr; column-gap: 3rem; align-items: start;
+    }
+    #formulier > h1, #formulier > .lead { grid-column: 1; }
+    #formulier > form { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+    .klaar, .voet { max-width: 640px; margin-left: auto; margin-right: auto; }
+  }
 </style>
 </head>
 <body>

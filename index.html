@@ -320,6 +320,30 @@
       .info { padding: 1.5rem; }
       .notice { padding: 1.5rem; }
     }
+
+    /* DESKTOP: TWEE KOLOMMEN
+       Sinds 16 december 2026. Op een groot scherm was alles een strook van
+       400 tot 540px in het midden. Nu staan openingstijden en contact links
+       en de blokken met een knop rechts. De volgorde in de HTML blijft die
+       van de telefoon; het raster zet ze alleen anders neer. */
+    .onder { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    @media (min-width: 960px) {
+      .onder {
+        display: grid;
+        max-width: 1040px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "info testen" "info werkenbij";
+        grid-template-rows: auto 1fr;
+        column-gap: 3rem;
+        align-items: start;
+        margin-top: 1rem;
+      }
+      .onder .info { grid-area: info; max-width: none; margin-bottom: 0; }
+      .onder .testen { grid-area: testen; max-width: none; }
+      .onder .werkenbij { grid-area: werkenbij; max-width: none; border-top: 0; padding-top: 0; }
+      .onder .wb-label { text-align: left; }
+      .onder .wb-card p br { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -348,6 +372,10 @@
        of uit staat. Andersom (pas tonen na een ja) liet het blokje weg bij
        wie een blokker op de telefoon heeft. Geen link naar
        de bestelsite zelf: testers krijgen het adres per mail. -->
+  <!-- Op een desktop (16 december 2026): contact links, de rest rechts.
+       Op de telefoon blijft alles onder elkaar, in deze volgorde. -->
+  <div class="onder">
+
   <div class="testen" id="testen">
     <div class="wb-card">
       <div>
@@ -392,7 +420,7 @@
     <div class="wb-card" style="margin-bottom:2.5rem">
       <div>
         <h3>Stuur ons een bericht</h3>
-        <p>Bestellen voor een groep of bedrijf, een vraag over<br>je bestelling, of iets anders — laat het weten.</p>
+        <p>Bestellen voor een groep of bedrijf, een vraag over <br>je bestelling, of iets anders — laat het weten.</p>
       </div>
       <a class="wb-btn" href="/contact.html">
         Bericht sturen&nbsp;→
@@ -403,12 +431,14 @@
     <div class="wb-card">
       <div>
         <h3>Geen ervaring nodig</h3>
-        <p>Heb jij energie en wil je er wat van maken?<br>Wij leren je de rest.</p>
+        <p>Heb jij energie en wil je er wat van maken? <br>Wij leren je de rest.</p>
       </div>
       <a class="wb-btn" href="https://werkenbij.snackerietzonnetje.nl" target="_blank" rel="noopener">
         Meer info&nbsp;→
       </a>
     </div>
+  </div>
+
   </div>
 
   <footer>Snackerie 't Zonnetje &nbsp;·&nbsp; Wervershoof &nbsp;·&nbsp; Sinds 1959</footer>

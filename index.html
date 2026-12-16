@@ -237,6 +237,15 @@
     }
 
     /* WERKENBIJ */
+    /* Het blokje "Help ons testen", onder de bestelknop. Zelfde breedte als
+       het blok met de openingstijden eronder. */
+    .testen {
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 2rem;
+    }
+    .testen .wb-card { border-color: var(--goud); flex-direction: column; text-align: center; gap: 1rem; }
+
     .werkenbij {
       width: 100%;
       max-width: 540px;
@@ -333,6 +342,23 @@
     <p class="drukte-tekst" id="drukte-tekst"></p>
   </div>
 
+  <!-- Testers werven voor de nieuwe bestelsite (16 december 2026). Direct
+       onder de bestelknop, want daar kijkt wie komt bestellen. Staat
+       verborgen tot de serverfunctie zegt dat er nog plek is; is de groep
+       vol of zet Sander het uit, dan verdwijnt het vanzelf. Geen link naar
+       de bestelsite zelf: testers krijgen het adres per mail. -->
+  <div class="testen" id="testen" hidden>
+    <div class="wb-card">
+      <div>
+        <h3>Help ons testen</h3>
+        <p>We hebben een nieuwe bestelsite gebouwd en horen graag wat jij ervan vindt.</p>
+      </div>
+      <a class="wb-btn" href="/testen.html">
+        Meld je aan&nbsp;→
+      </a>
+    </div>
+  </div>
+
   <div class="info">
     <div class="info-row">
       <span class="info-label">Openingstijden</span>
@@ -361,23 +387,6 @@
   </div>
 
   <div class="werkenbij">
-    <!-- Testers werven voor de nieuwe bestelsite (16 december 2026). Staat
-         verborgen tot de serverfunctie zegt dat er nog plek is; is de groep
-         vol of zet Sander het uit, dan verdwijnt het vanzelf. Geen link naar
-         de bestelsite zelf: testers krijgen het adres per mail. -->
-    <div id="testen" hidden>
-      <p class="wb-label">Onze nieuwe bestelsite</p>
-      <div class="wb-card" style="margin-bottom:2.5rem">
-        <div>
-          <h3>Help ons testen</h3>
-          <p>We hebben een nieuwe bestelsite gebouwd en horen graag wat jij ervan vindt.</p>
-        </div>
-        <a class="wb-btn" href="/testen.html">
-          Meld je aan&nbsp;→
-        </a>
-      </div>
-    </div>
-
     <p class="wb-label">Een vraag of een aanvraag</p>
     <div class="wb-card" style="margin-bottom:2.5rem">
       <div>

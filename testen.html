@@ -45,19 +45,6 @@
   .lead { font-size: .95rem; line-height: 1.7; color: var(--cream-60); margin-bottom: .75rem; }
   .lead strong { color: var(--cream); font-weight: 700; }
 
-  /* Wat er nieuw is, als lijstje: dat leest op een telefoon sneller dan een
-     alinea met vijf komma's. */
-  .nieuw {
-    list-style: none; margin: .25rem 0 1.25rem; padding: 0;
-    display: flex; flex-direction: column; gap: .7rem;
-  }
-  .nieuw li {
-    position: relative; padding-left: 1.4rem;
-    font-size: .95rem; line-height: 1.6; color: var(--cream-60);
-  }
-  .nieuw li::before { content: "✦"; position: absolute; left: 0; color: var(--goud); }
-  .nieuw strong { color: var(--cream); font-weight: 700; }
-
   form { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 2rem; }
   .rij { display: flex; flex-wrap: wrap; gap: 1.1rem; }
   .rij > label { flex: 1 1 14rem; }
@@ -146,23 +133,14 @@
     <div id="formulier">
       <h1>Help ons testen</h1>
       <p class="lead">
-        We bouwen een <strong>eigen bestelsite</strong>, met dingen die de
-        oude niet kon:
-      </p>
-      <ul class="nieuw">
-        <li><strong>Sauzen en keuzes in één oogopslag</strong>, niet meer verstopt in een lange zin met puntjes.</li>
-        <li><strong>Je eigen afhaalmoment op de minuut.</strong> Geen rij van acht mensen die allemaal om kwart over zes komen.</li>
-        <li><strong>Je ziet wat even op is</strong>, in plaats van dat het ongemerkt van de kaart verdwijnt.</li>
-        <li><strong>Al je bestellingen op je eigen pagina</strong>, ook als je de mail kwijt bent of een nieuwe telefoon hebt.</li>
-        <li><strong>Samen bestellen met je collega's</strong>: één link voor het hele team, iedereen kiest zelf, één bestelling.</li>
-      </ul>
-      <p class="lead">
-        Voordat iedereen hem krijgt, willen we weten wat er beter kan.
+        We dachten dat online bestellen bij ons makkelijker kon. Daarom hebben
+        we zelf een <strong>nieuwe bestelsite</strong> gebouwd.
       </p>
       <p class="lead">
-        We zoeken een kleine groep mensen die er een paar keer mee bestelt en
-        eerlijk zegt wat onhandig is. Meld je aan, dan krijg je van ons een
-        mail met het adres zodra je aan de beurt bent.
+        Nu zijn we benieuwd wat jij ervan vindt. We zoeken een kleine groep
+        mensen die er een paar keer mee wil bestellen en eerlijk zegt wat er
+        goed gaat en wat niet. Meld je aan, dan sturen we je een mail met het
+        adres zodra je aan de beurt bent.
       </p>
 
       <form id="aanmelden" novalidate>

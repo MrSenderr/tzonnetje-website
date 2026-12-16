@@ -361,6 +361,23 @@
   </div>
 
   <div class="werkenbij">
+    <!-- Testers werven voor de nieuwe bestelsite (16 december 2026). Staat
+         verborgen tot de serverfunctie zegt dat er nog plek is; is de groep
+         vol of zet Sander het uit, dan verdwijnt het vanzelf. Geen link naar
+         de bestelsite zelf: testers krijgen het adres per mail. -->
+    <div id="testen" hidden>
+      <p class="wb-label">Onze nieuwe bestelsite</p>
+      <div class="wb-card" style="margin-bottom:2.5rem">
+        <div>
+          <h3>Help ons testen</h3>
+          <p>We hebben een nieuwe bestelsite gebouwd en horen graag wat jij ervan vindt.</p>
+        </div>
+        <a class="wb-btn" href="/testen.html">
+          Meld je aan&nbsp;→
+        </a>
+      </div>
+    </div>
+
     <p class="wb-label">Een vraag of een aanvraag</p>
     <div class="wb-card" style="margin-bottom:2.5rem">
       <div>
@@ -385,6 +402,14 @@
   </div>
 
   <footer>Snackerie 't Zonnetje &nbsp;·&nbsp; Wervershoof &nbsp;·&nbsp; Sinds 1959</footer>
+
+  <script>
+    // Het blokje "Help ons testen" alleen tonen als er nog plek is.
+    fetch('https://xukzumqddeateztmjpzf.supabase.co/functions/v1/bestel-testers')
+      .then((r) => r.json())
+      .then((d) => { if (d && d.open === true) document.getElementById('testen').hidden = false; })
+      .catch(() => {});
+  </script>
 
   <script>
     const now = new Date();

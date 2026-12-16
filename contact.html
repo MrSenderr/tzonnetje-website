@@ -119,6 +119,24 @@
   }
   .voet a { color: var(--cream); text-decoration: none; border-bottom: 1px solid var(--cream-20); }
   .voet a:hover { border-color: var(--cream); }
+
+  /* Desktop (16 december 2026): de onderwerpen links, het invullen rechts.
+     Op een groot scherm was dit een strook van 560px. De volgorde in de HTML
+     blijft die van de telefoon. */
+  @media (min-width: 960px) {
+    .wrap { max-width: 1040px; }
+    #formulier > h1, #formulier > .lead { max-width: 640px; }
+    form {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: 3rem;
+      row-gap: 1.1rem;
+      align-items: start;
+    }
+    form > :first-child { grid-column: 1; grid-row: 1 / span 8; }
+    form > :not(:first-child) { grid-column: 2; }
+    .klaar, .voet { max-width: 640px; }
+  }
 </style>
 </head>
 <body>

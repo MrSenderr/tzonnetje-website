@@ -118,6 +118,9 @@
       color: var(--cream-60);
     }
 
+    .tijden-regel, .tijden-klein { display: block; }
+    .tijden-klein { color: var(--cream-60); font-size: .85rem; font-weight: 400; }
+
     /* ORDER INTRO */
     .order-intro {
       font-size: .8rem;
@@ -352,7 +355,7 @@
 
   <div class="rule">✦</div>
 
-  <!-- Tijdelijke melding: zichtbaar via JS op basis van datum -->
+  <!-- Melding bij andere openingstijden: gevuld uit de app, zie openingstijden.js -->
   <div class="notice" id="notice"></div>
 
   <p class="order-intro" id="order-intro">Bestel gemakkelijk online en haal op wanneer het jou uitkomt.</p>
@@ -391,7 +394,7 @@
   <div class="info">
     <div class="info-row">
       <span class="info-label">Openingstijden</span>
-      <span class="info-value" id="openingstijden">Dinsdag t/m Zondag&nbsp;&nbsp;12:00 – 20:00<br><span style="color:var(--cream-60);font-size:.85rem;font-weight:400">Maandag gesloten</span></span>
+      <span class="info-value" id="openingstijden"><span class="tijden-regel">Dinsdag t/m zondag&nbsp;&nbsp;12:00 – 20:00</span><span class="tijden-klein">Maandag gesloten</span></span>
     </div>
 
     <div class="info-row">
@@ -453,19 +456,9 @@
       .catch(() => {});
   </script>
 
+  <script src="/openingstijden.js"></script>
   <script>
     const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth() + 1;
-    const d = now.getDate();
-
-    const isKermis  = y === 2026 && m === 8 && d >= 15 && d <= 18;
-    const isGesloten = y === 2026 && m === 8 && d >= 19 && d <= 24;
-
-    const notice   = document.getElementById('notice');
-    const intro    = document.getElementById('order-intro');
-    const btn      = document.getElementById('order-btn');
-    const tijden   = document.getElementById('openingstijden');
 
     /* Vrijdag, zaterdag en zondag: dezelfde dagen waarop het bandje op de
        telefoon aanstaat, en dezelfde uren. Zondag is de zwaarste — om vijf
@@ -496,17 +489,16 @@
        is. "Het is druk" om elf uur 's ochtends is onzin en kost je
        geloofwaardigheid voor als het er wel toe doet.
 
-       Niet tonen als er een uitzondering speelt: een kermisweek of een
-       gesloten dag heeft zijn eigen verhaal, en twee meldingen onder elkaar
-       leest niemand. */
+       Niet tonen als er een uitzondering speelt: een dag dicht
+       of met andere tijden heeft zijn eigen verhaal, en twee meldingen onder
+       elkaar leest niemand. */
     const DRUKKE_DAGEN = { 5: 'vrijdag', 6: 'zaterdag', 0: 'zondag' };
     const drukkeDag = DRUKKE_DAGEN[now.getDay()];
-    if (drukkeDag && !isKermis && !isGesloten) {
-      const strook = document.getElementById('drukte');
+    const strook = document.getElementById('drukte');
+    if (drukkeDag) {
       const kop    = document.getElementById('drukte-kop');
       const tekst  = document.getElementById('drukte-tekst');
       const uur    = now.getHours();
-      strook.classList.add('aan');
       // Zelfde venster als het bandje op de telefoon (17.00–20.00), anders
       // staat hier "het is nu druk" terwijl je gewoon opneemt, of andersom.
       if (uur >= 17 && uur < 20) {
@@ -525,31 +517,42 @@
       }
     }
 
-    if (isKermis) {
-      notice.style.display = 'block';
-      notice.innerHTML = `
-        <p class="notice-eyebrow">🎡 Kermis Wervershoof 2026</p>
-        <h2>Kermis & Vakantie</h2>
-        <p>Van zaterdag 15 t/m dinsdag 18 augustus is het kermis in Wervershoof. Tijdens deze dagen nemen wij <strong style="color:var(--cream)">geen bestellingen aan</strong> via de bestelsite of telefonisch. Het is dan simpelweg te druk om alles op tijd klaar te hebben.</p>
-        <p>Bestellen kan alleen aan de balie.</p>
-        <div class="notice-footer">Direct na de kermis sluiten we even de deuren — van woensdag 19 t/m maandag 24 augustus zijn we gesloten. Vanaf dinsdag 25 augustus zijn we er weer!</div>
-      `;
-      intro.style.display = 'none';
-      btn.style.display = 'none';
-      tijden.innerHTML = 'Kermis: alleen aan de balie&nbsp;&nbsp;14:00 – 02:00<br><span style="color:var(--cream-60);font-size:.85rem;font-weight:400">Geen online of telefonische bestellingen</span>';
-    } else if (isGesloten) {
-      notice.style.display = 'block';
-      notice.innerHTML = `
-        <p class="notice-eyebrow">Vakantie</p>
-        <h2>Wij zijn gesloten</h2>
-        <p>Na de kermis nemen we even rust. Van woensdag 19 t/m maandag 24 augustus zijn wij gesloten.</p>
-        <p>Vanaf <strong style="color:var(--cream)">dinsdag 25 augustus</strong> zijn we er weer — ook met online bestellen!</p>
-        <div class="notice-footer">Wij wensen iedereen fijne zomerdagen. Tot snel! 🎡</div>
-      `;
-      intro.style.display = 'none';
-      btn.style.display = 'none';
-      tijden.innerHTML = 'Gesloten t/m maandag 24 augustus<br><span style="color:var(--cream-60);font-size:.85rem;font-weight:400">Vanaf dinsdag 25 augustus weer open</span>';
+    /* De openingstijden komen uit de beheerapp; zie openingstijden.js. Eerst
+       wat er vast in staat, zodat er meteen iets klopt, daarna wat de app zegt. */
+    function toonTijden(data) {
+      const t = maakTekst(data, vandaagHier());
+      const notice = document.getElementById('notice');
+      const maak = (soort, tekst, klasse) => {
+        const e = document.createElement(soort);
+        e.textContent = tekst;
+        if (klasse) e.className = klasse;
+        return e;
+      };
+
+      notice.style.display = t.melding ? 'block' : 'none';
+      notice.replaceChildren(...(t.melding ? [
+        maak('h2', t.melding.kop),
+        ...t.melding.regels.map((r) => maak('p', r)),
+        ...(t.melding.slot ? [maak('div', t.melding.slot, 'notice-footer')] : []),
+      ] : []));
+
+      // Dicht: geen bestelknop, want de webshop weet niet dat we dicht zijn.
+      document.getElementById('order-intro').style.display = t.dichtNu ? 'none' : '';
+      document.getElementById('order-btn').style.display = t.dichtNu ? 'none' : '';
+      strook.classList.toggle('aan', Boolean(drukkeDag) && !t.andersVandaag);
+
+      const klein = t.klein.map((r) => maak('span', r, 'tijden-klein'));
+      document.getElementById('openingstijden').replaceChildren(...t.tijden.map((r) => maak('span', r, 'tijden-regel')), ...klein);
     }
+
+    toonTijden(VAST);
+    // De publieke sleutel: geeft alleen toegang tot wat voor iedereen open staat.
+    fetch('https://xukzumqddeateztmjpzf.supabase.co/rest/v1/rpc/openingstijden_website', {
+      headers: { apikey: 'sb_publishable_xlhdyoQLmHy_hMAHaijaWw_sRYejifx' },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (klopt(d)) toonTijden(d); })
+      .catch(() => {});
   </script>
 
 </body>

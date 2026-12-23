@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nieuwsbrief — Snackerie 't Zonnetje</title>
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Prata&display=swap" rel="stylesheet" />
+<style>
+  :root {
+      --teal:     #1c4a4c;
+      --cream:    #fdf8ea;
+      /* 68% en niet 60%: op de nieuwe ondergrond haalde .6 nog 4,47:1 en
+         dat is net onder de grens van 4,5 voor gewone tekst. Hetzelfde
+         percentage dat de bestelsite voor zachte tekst gebruikt. */
+      --cream-60: rgba(253,248,234,.68);
+      --cream-20: rgba(253,248,234,.15);
+      --goud:     #a28229;
+      --bad:      #ffb4a8;
+      --letter:     'Figtree', system-ui, -apple-system, sans-serif;
+      --letter-kop: 'Prata', Georgia, serif;
+    }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--teal);
+    color: var(--cream);
+    font-family: var(--letter);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1rem;
+  }
+  .logo { width: 140px; height: auto; margin-bottom: 2rem; }
+  [hidden] { display: none !important; }
+  .vak { width: 100%; max-width: 480px; border: 1px solid var(--cream-20); padding: 2rem; text-align: center; }
+  h1 {
+    font-family: var(--letter-kop); font-size: 1.35rem; font-weight: 400;
+    text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; margin-bottom: .75rem;
+  }
+  p { font-size: .95rem; line-height: 1.7; color: var(--cream-60); }
+  p + p, button { margin-top: 1.25rem; }
+  a { color: var(--cream); }
+  button {
+    font-family: inherit; background: var(--cream); color: var(--teal);
+    border: 0; font-size: .85rem; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; padding: 1.1rem 2rem; min-height: 52px;
+    border-radius: 100px; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .fout { color: var(--bad); }
+</style>
+</head>
+<body>
+  <a href="/"><img class="logo" src="logo.svg" alt="Snackerie 't Zonnetje" /></a>
+
+  <!-- De link uit de bevestigingsmail (23 december 2026). Openen alleen doet
+       niets: mailprogramma's en virusscanners openen links vaak zelf al. Pas
+       de knop zet iemand op de lijst, via bestel-aanmelden (repo
+       bestelsite-zonnetje). -->
+  <main class="vak">
+    <div id="vraag" hidden>
+      <h1>Nog één tik</h1>
+      <p>Hou me op de hoogte van acties en nieuws van Snackerie 't Zonnetje.</p>
+      <button type="button" id="ja">Ja, zet me op de lijst</button>
+      <p class="fout" id="fout" role="alert" hidden>Het lukte nu even niet. Probeer het zo nog eens.</p>
+    </div>
+    <div id="klaar" role="status" tabindex="-1" hidden>
+      <h1>Je staat op de lijst</h1>
+      <p>Leuk dat je erbij bent. Afmelden kan altijd, met de link in elke mail.</p>
+      <p><a href="/">Naar de site</a></p>
+    </div>
+    <div id="verlopen" role="status" tabindex="-1">
+      <h1>Deze link werkt niet meer</h1>
+      <p>Een link werkt een week. Meld je op de site gerust opnieuw aan.</p>
+      <p><a href="/#nieuws">Opnieuw aanmelden</a></p>
+    </div>
+  </main>
+
+<script>
+  const sleutel = new URLSearchParams(location.search).get('s') || '';
+  const knop = document.getElementById('ja');
+  const toon = (id) => {
+    for (const x of ['vraag', 'klaar', 'verlopen']) document.getElementById(x).hidden = x !== id;
+    if (id !== 'vraag') document.getElementById(id).focus();
+  };
+  if (/^[0-9a-f]{48}$/.test(sleutel)) toon('vraag');
+
+  knop.addEventListener('click', async () => {
+    document.getElementById('fout').hidden = true;
+    knop.disabled = true;
+    try {
+      const r = await fetch('https://xukzumqddeateztmjpzf.supabase.co/functions/v1/bestel-aanmelden', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actie: 'bevestigen', sleutel }),
+      });
+      if (!r.ok) throw new Error();
+      toon((await r.json()).ok ? 'klaar' : 'verlopen');
+    } catch {
+      document.getElementById('fout').hidden = false;
+      knop.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

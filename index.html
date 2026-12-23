@@ -249,6 +249,26 @@
     }
     .testen .wb-card { border-color: var(--goud); flex-direction: column; text-align: center; gap: 1rem; }
 
+    /* NIEUWSBRIEF (23 december 2026) */
+    .nieuws { width: 100%; max-width: 400px; margin-bottom: 3rem; }
+    .nieuws .wb-card { display: block; }
+    .nieuws form { margin-top: 1.1rem; }
+    .nieuws label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: .45rem; }
+    .nieuws-rij { display: flex; flex-wrap: wrap; gap: .6rem; }
+    /* 1rem: kleiner en een iPhone zoomt in zodra je het vakje aantikt. */
+    .nieuws input[type=email] {
+      flex: 1 1 200px; min-width: 0; min-height: 48px; padding: .7rem .9rem;
+      font: inherit; font-size: 1rem; color: var(--cream);
+      background: transparent; border: 1px solid var(--cream-60); border-radius: 2px;
+    }
+    .nieuws input[type=email]:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+    .nieuws button { flex: 1 0 auto; min-height: 48px; font-family: inherit; background: transparent; cursor: pointer; }
+    .nieuws button:hover { background: var(--cream); }
+    .nieuws button:disabled { opacity: .5; cursor: default; }
+    .nieuws .nieuws-klein { font-size: .8rem; margin-top: .8rem; }
+    .nieuws .nieuws-fout { color: #ffb4a8; margin-top: .8rem; }
+    .lokvak { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
     .werkenbij {
       width: 100%;
       max-width: 540px;
@@ -335,13 +355,14 @@
         display: grid;
         max-width: 1040px;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: "info testen" "info werkenbij";
-        grid-template-rows: auto 1fr;
+        grid-template-areas: "info testen" "info werkenbij" "nieuws werkenbij";
+        grid-template-rows: auto auto 1fr;
         column-gap: 3rem;
         align-items: start;
         margin-top: 1rem;
       }
       .onder .info { grid-area: info; max-width: none; margin-bottom: 0; }
+      .onder .nieuws { grid-area: nieuws; max-width: none; margin: 2rem 0 0; }
       .onder .testen { grid-area: testen; max-width: none; }
       .onder .werkenbij { grid-area: werkenbij; max-width: none; border-top: 0; padding-top: 0; }
       .onder .wb-label { text-align: left; }
@@ -418,6 +439,34 @@
     </div>
   </div>
 
+  <!-- Aanmelden voor de nieuwsbrief (23 december 2026). Pas na een tik in de
+       mail staat iemand echt op de lijst; zie nieuwsbrief.html en de
+       serverfunctie bestel-aanmelden (repo bestelsite-zonnetje). De eerste
+       zin staat daar ook als bewijs (TEKST): allebei tegelijk aanpassen. -->
+  <div class="nieuws" id="nieuws">
+    <div class="wb-card">
+      <h3>Nieuws en acties in je mail</h3>
+      <div id="nieuws-vraag">
+        <p>Hou me op de hoogte van acties en nieuws van Snackerie 't Zonnetje.</p>
+        <form id="nieuws-form" novalidate>
+          <label for="nieuws-email">Je e-mailadres</label>
+          <div class="nieuws-rij">
+            <input id="nieuws-email" name="email" type="email" maxlength="160" autocomplete="email" required aria-describedby="nieuws-fout" />
+            <button class="wb-btn" type="submit" id="nieuws-knop">Meld me aan</button>
+          </div>
+          <div class="lokvak" aria-hidden="true">
+            <label>Laat dit veld leeg <input name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <p class="nieuws-fout" id="nieuws-fout" role="alert" hidden></p>
+          <p class="nieuws-klein">Afmelden kan altijd, met de link in elke mail. We gebruiken je adres alleen hiervoor.</p>
+        </form>
+      </div>
+      <div id="nieuws-klaar" role="status" tabindex="-1" hidden>
+        <p><strong style="color:var(--cream)">Kijk even in je mail.</strong> Tik daar op de knop, dan sta je op de lijst. Niets gekregen? Kijk bij je ongewenste mail. Stond je al op de lijst, dan sturen we niets.</p>
+      </div>
+    </div>
+  </div>
+
   <div class="werkenbij">
     <p class="wb-label">Een vraag of een aanvraag</p>
     <div class="wb-card" style="margin-bottom:2.5rem">
@@ -454,6 +503,50 @@
       .then((r) => r.json())
       .then((d) => { if (d && d.open === false) document.getElementById('testen').hidden = true; })
       .catch(() => {});
+  </script>
+
+  <script>
+    // Aanmelden voor de nieuwsbrief.
+    (() => {
+      const form = document.getElementById('nieuws-form');
+      const knop = document.getElementById('nieuws-knop');
+      const fout = document.getElementById('nieuws-fout');
+      const meld = (tekst) => { fout.textContent = tekst; fout.hidden = false; };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        fout.hidden = true;
+        const d = Object.fromEntries(new FormData(form).entries());
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) {
+          meld('Vul een geldig e-mailadres in.');
+          form.email.focus();
+          return;
+        }
+        knop.disabled = true;
+        knop.textContent = 'Bezig…';
+        let uit = null;
+        try {
+          const r = await fetch('https://xukzumqddeateztmjpzf.supabase.co/functions/v1/bestel-aanmelden', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ actie: 'aanmelden', ...d }),
+          });
+          uit = await r.json();
+        } catch { /* geen verbinding of een blokker */ }
+        if (uit && uit.ok) {
+          document.getElementById('nieuws-vraag').hidden = true;
+          const klaar = document.getElementById('nieuws-klaar');
+          klaar.hidden = false;
+          klaar.focus();
+          return;
+        }
+        meld(uit && uit.druk
+          ? 'Het is nu even druk. Probeer het over een uurtje nog eens.'
+          : (uit && uit.fout) || 'Het lukte nu even niet. Probeer het later nog eens.');
+        knop.disabled = false;
+        knop.textContent = 'Meld me aan';
+      });
+    })();
   </script>
 
   <script src="/openingstijden.js"></script>

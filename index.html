@@ -240,15 +240,6 @@
     }
 
     /* WERKENBIJ */
-    /* Het blokje "Help ons testen", onder de bestelknop. Zelfde breedte als
-       het blok met de openingstijden eronder. */
-    .testen {
-      width: 100%;
-      max-width: 400px;
-      margin-bottom: 2rem;
-    }
-    .testen .wb-card { border-color: var(--goud); flex-direction: column; text-align: center; gap: 1rem; }
-
     /* NIEUWSBRIEF (23 december 2026) */
     .nieuws { width: 100%; max-width: 400px; margin-bottom: 3rem; }
     .nieuws .wb-card { display: block; }
@@ -355,15 +346,14 @@
         display: grid;
         max-width: 1040px;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: "info testen" "info werkenbij" "nieuws werkenbij";
-        grid-template-rows: auto auto 1fr;
+        grid-template-areas: "info werkenbij" "nieuws werkenbij";
+        grid-template-rows: auto 1fr;
         column-gap: 3rem;
         align-items: start;
         margin-top: 1rem;
       }
       .onder .info { grid-area: info; max-width: none; margin-bottom: 0; }
       .onder .nieuws { grid-area: nieuws; max-width: none; margin: 2rem 0 0; }
-      .onder .testen { grid-area: testen; max-width: none; }
       .onder .werkenbij { grid-area: werkenbij; max-width: none; border-top: 0; padding-top: 0; }
       .onder .wb-label { text-align: left; }
       .onder .wb-card p br { display: none; }
@@ -392,27 +382,9 @@
     <p class="drukte-tekst" id="drukte-tekst"></p>
   </div>
 
-  <!-- Testers werven voor de nieuwe bestelsite (16 december 2026). Direct
-       onder de bestelknop, want daar kijkt wie komt bestellen. Staat er
-       altijd, en verdwijnt alleen als de serverfunctie zegt dat het vol is
-       of uit staat. Andersom (pas tonen na een ja) liet het blokje weg bij
-       wie een blokker op de telefoon heeft. Geen link naar
-       de bestelsite zelf: testers krijgen het adres per mail. -->
   <!-- Op een desktop (16 december 2026): contact links, de rest rechts.
        Op de telefoon blijft alles onder elkaar, in deze volgorde. -->
   <div class="onder">
-
-  <div class="testen" id="testen">
-    <div class="wb-card">
-      <div>
-        <h3>Help ons testen</h3>
-        <p>We hebben een nieuwe bestelsite gebouwd en horen graag wat jij ervan vindt.</p>
-      </div>
-      <a class="wb-btn" href="/testen.html">
-        Meld je aan&nbsp;→
-      </a>
-    </div>
-  </div>
 
   <div class="info">
     <div class="info-row">
@@ -496,16 +468,6 @@
   </div>
 
   <footer>Snackerie 't Zonnetje &nbsp;·&nbsp; Wervershoof &nbsp;·&nbsp; Sinds 1959</footer>
-
-  <script>
-    // Het blokje "Help ons testen" weghalen als de groep vol is of het
-    // aanmelden uit staat. Lukt de vraag niet (een blokker), dan blijft het staan;
-    // testen.html kijkt zelf nog eens.
-    fetch('https://xukzumqddeateztmjpzf.supabase.co/functions/v1/bestel-testers')
-      .then((r) => r.json())
-      .then((d) => { if (d && d.open === false) document.getElementById('testen').hidden = true; })
-      .catch(() => {});
-  </script>
 
   <script>
     // Aanmelden voor de nieuwsbrief.

@@ -381,7 +381,9 @@
 
   <p class="order-intro" id="order-intro">Bestel gemakkelijk online en haal op wanneer het jou uitkomt.</p>
 
-  <a class="order-btn" id="order-btn" href="https://mpluskassa.online/guest/snackerietzonnetje/order">
+  <!-- Sinds 24 december 2026 naar de eigen bestelsite. Daarvoor de webshop van
+       Mplus: https://mpluskassa.online/guest/snackerietzonnetje/order -->
+  <a class="order-btn" id="order-btn" href="https://bestellen.snackerietzonnetje.nl">
     Online bestellen
   </a>
 
@@ -629,7 +631,7 @@
         ...(t.melding.slot ? [maak('div', t.melding.slot, 'notice-footer')] : []),
       ] : []));
 
-      // Dicht: geen bestelknop, want de webshop weet niet dat we dicht zijn.
+      // Dicht: geen bestelknop.
       document.getElementById('order-intro').style.display = t.dichtNu ? 'none' : '';
       document.getElementById('order-btn').style.display = t.dichtNu ? 'none' : '';
       strook.classList.toggle('aan', Boolean(drukkeDag) && !t.andersVandaag);

@@ -83,3 +83,31 @@ test('rekent in Nederlandse tijd en weigert onzin', () => {
   assert.equal(klopt({ message: 'fout' }), false);
   assert.equal(klopt(VAST), true);
 });
+
+test('dicht en vooruit bestellen kan: de knop blijft, met de dag erbij', () => {
+  const t = maakTekst({ ...VAST, vooruit: '2026-12-31' }, '2026-12-30');
+  assert.equal(t.knop, true);
+  assert.equal(t.bestelVoor, 'donderdag 31 december');
+  assert.equal(t.melding.kop, 'Wij zijn gesloten');
+  const maandag = maakTekst({ ...met([]), vooruit: '2027-02-09' }, '2027-02-08');
+  assert.equal(maandag.knop, true);
+  assert.equal(maandag.bestelVoor, 'dinsdag 9 februari');
+});
+
+test('dicht en vooruit bestellen kan niet: geen knop', () => {
+  assert.equal(maakTekst({ ...VAST, vooruit: null }, '2026-12-30').knop, false);
+  assert.equal(maakTekst({ ...met([]), vooruit: null }, '2027-02-08').knop, false);
+});
+
+test('open: gewoon de knop, ook als vooruit uit staat', () => {
+  for (const vooruit of ['2027-01-01', null]) {
+    const t = maakTekst({ ...VAST, vooruit }, '2026-12-31');
+    assert.equal(t.knop, true);
+    assert.equal(t.bestelVoor, null);
+  }
+});
+
+test('zonder antwoord van de app: alleen weg bij een sluiting', () => {
+  assert.equal(maakTekst(VAST, '2026-12-30').knop, false);
+  assert.equal(maakTekst(met([]), '2027-02-08').knop, true);
+});

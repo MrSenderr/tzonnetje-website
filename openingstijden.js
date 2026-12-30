@@ -94,12 +94,20 @@ function gewoneWeek(week) {
 }
 
 /** Alles wat de pagina moet weten, als tekst.
- *  melding: null of { kop, regels, slot }. dichtNu: de bestelknop moet weg. */
+ *  melding: null of { kop, regels, slot }. dichtNu: dicht buiten de gewone week om.
+ *  knop: staat de bestelknop er. bestelVoor: de dag waarvoor je nu bestelt, als
+ *  de zaak vandaag dicht is (30 december 2026). De app geeft die dag in `vooruit`;
+ *  null betekent dat vooruit bestellen nu niet kan, en dan is de knop weg. Zonder
+ *  dat veld (VAST) weten we het niet: dan alleen weg bij een sluiting. */
 function maakTekst(data, vandaag) {
   const dagen = dagenVan(data, vandaag);
   const anders = dagen.map((d, i) => (d.anders ? i : -1)).filter((i) => i >= 0);
   const week = gewoneWeek(data.week);
-  const uit = { melding: null, dichtNu: false, andersVandaag: dagen[0].anders, tijden: week.open, klein: week.dicht };
+  const uit = { melding: null, dichtNu: false, andersVandaag: dagen[0].anders, tijden: week.open, klein: week.dicht, knop: true, bestelVoor: null };
+  if (!dagen[0].open && data.vooruit !== undefined) {
+    uit.knop = Boolean(data.vooruit);
+    uit.bestelVoor = data.vooruit ? lang(data.vooruit) : null;
+  }
 
   if (anders.length === 0 || anders[0] > VOORAF) return uit;
   let laatste = anders[0];
@@ -111,6 +119,7 @@ function maakTekst(data, vandaag) {
   const lijst = blokken(dagen.slice(0, weer));
   const nu = lijst.find((b) => !b.open && b.begin === vandaag);
   uit.dichtNu = Boolean(nu);
+  if (uit.dichtNu && data.vooruit === undefined) uit.knop = false;
   uit.andersVandaag = uit.andersVandaag || uit.dichtNu;
 
   const regels = lijst.map((b) => {

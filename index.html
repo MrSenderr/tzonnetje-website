@@ -513,7 +513,8 @@
     })();
   </script>
 
-  <script src="/openingstijden.js"></script>
+  <!-- Het nummer ophogen bij een wijziging, anders pakt een telefoon de oude. -->
+  <script src="/openingstijden.js?v=2"></script>
   <script>
     const now = new Date();
 
@@ -593,9 +594,13 @@
         ...(t.melding.slot ? [maak('div', t.melding.slot, 'notice-footer')] : []),
       ] : []));
 
-      // Dicht: geen bestelknop.
-      document.getElementById('order-intro').style.display = t.dichtNu ? 'none' : '';
-      document.getElementById('order-btn').style.display = t.dichtNu ? 'none' : '';
+      // Dicht: alvast bestellen voor de volgende open dag. Kan dat niet, dan geen knop.
+      const intro = document.getElementById('order-intro');
+      intro.textContent = t.bestelVoor
+        ? `Vandaag zijn we dicht. Bestel alvast voor ${t.bestelVoor}.`
+        : 'Bestel gemakkelijk online en haal op wanneer het jou uitkomt.';
+      intro.style.display = t.knop ? '' : 'none';
+      document.getElementById('order-btn').style.display = t.knop ? '' : 'none';
       strook.classList.toggle('aan', Boolean(drukkeDag) && !t.andersVandaag);
 
       const klein = t.klein.map((r) => maak('span', r, 'tijden-klein'));
